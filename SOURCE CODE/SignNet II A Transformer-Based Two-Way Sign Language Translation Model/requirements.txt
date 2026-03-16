@@ -1,0 +1,13 @@
+numpy
+pandas
+keras
+tensorflow
+h5py
+protobuf
+imutils
+opencv-python
+opencv-contrib-python
+scikit-learn
+matplotlib
+mediapipe
+nltk
