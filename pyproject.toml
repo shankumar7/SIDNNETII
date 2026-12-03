@@ -26,8 +26,8 @@ dependencies = [
 dev = ["tensorflow>=2.16,<2.18", "matplotlib>=3.7", "pytest>=8", "ruff>=0.6"]
 
 [project.urls]
-Repository = "https://github.com/shankumar7/SIDNNETII"
-Issues = "https://github.com/shankumar7/SIDNNETII/issues"
+Repository = "https://github.com/shankumar7/signnet-ii"
+Issues = "https://github.com/shankumar7/signnet-ii/issues"
 
 [build-system]
 requires = ["setuptools>=68"]

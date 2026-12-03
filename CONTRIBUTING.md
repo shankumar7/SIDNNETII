@@ -4,7 +4,7 @@ Thanks for your interest in improving SignNet II. Bug reports, new signs, better
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/shankumar7/SIDNNETII/issues/new/choose) and include:
+Open an [issue](https://github.com/shankumar7/signnet-ii/issues/new/choose) and include:
 
 - what you did, what you expected and what happened instead;
 - your operating system, Python version and `pip show mediapipe` output;
@@ -13,8 +13,8 @@ Open an [issue](https://github.com/shankumar7/SIDNNETII/issues/new/choose) and i
 ## Setting up
 
 ```bash
-git clone https://github.com/shankumar7/SIDNNETII.git
-cd SIDNNETII
+git clone https://github.com/shankumar7/signnet-ii.git
+cd signnet-ii
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 pytest

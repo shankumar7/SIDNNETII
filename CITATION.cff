@@ -8,7 +8,7 @@ authors:
 version: 2.1.0
 date-released: 2026-12-03
 license: MIT
-repository-code: "https://github.com/shankumar7/SIDNNETII"
+repository-code: "https://github.com/shankumar7/signnet-ii"
 keywords:
   - sign language
   - ASL

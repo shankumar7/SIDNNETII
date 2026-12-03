@@ -10,7 +10,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml/badge.svg"></a>
+    <a href="https://github.com/shankumar7/signnet-ii/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/shankumar7/signnet-ii/actions/workflows/tests.yml/badge.svg"></a>
     <img alt="Python" src="https://img.shields.io/badge/python-3.10–3.12-4F46E5">
     <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-SVM-4F46E5">
     <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Holistic-4F46E5">
@@ -105,8 +105,8 @@ The largest remaining confusions are *how* (73 %), which is two-handed but whose
 Requires Python 3.10 to 3.12 (MediaPipe does not support 3.13 yet) and a webcam for live use.
 
 ```bash
-git clone https://github.com/shankumar7/SIDNNETII.git
-cd SIDNNETII
+git clone https://github.com/shankumar7/signnet-ii.git
+cd signnet-ii
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python app.py

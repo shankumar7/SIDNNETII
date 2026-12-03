@@ -26,5 +26,5 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 - Rebuilt the original prototype into the `signnet` package.
 
-[2.1.0]: https://github.com/shankumar7/SIDNNETII/compare/43a6da9...v2.1.0
-[2.0.0]: https://github.com/shankumar7/SIDNNETII/commit/43a6da9
+[2.1.0]: https://github.com/shankumar7/signnet-ii/compare/43a6da9...v2.1.0
+[2.0.0]: https://github.com/shankumar7/signnet-ii/commit/43a6da9
