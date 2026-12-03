@@ -74,7 +74,7 @@ def test_shipped_model_recognises_training_samples():
 
     data = np.load("data/landmarks.npz")
     translator = SignToText()
-    hits = sum(translator.classify(x)[0] == LABELS[y] for x, y in zip(data["X"][::10], data["y"][::10]))
+    hits = sum(translator.classify(x)[0] == LABELS[y] for x, y in zip(data["X"][::10], data["y"][::10], strict=False))
     assert hits / len(data["X"][::10]) > 0.9
 
 

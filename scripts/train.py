@@ -52,8 +52,8 @@ EPOCHS = 120
 
 def source_groups(paths: np.ndarray, y: np.ndarray) -> np.ndarray:
     names = [re.sub(r"\.rf\.[0-9a-f]+", "", Path(p).name) for p in paths]
-    keys = {k: i for i, k in enumerate(sorted(set(zip(y.tolist(), names))))}
-    return np.array([keys[(c, n)] for c, n in zip(y.tolist(), names)])
+    keys = {k: i for i, k in enumerate(sorted(set(zip(y.tolist(), names, strict=False))))}
+    return np.array([keys[(c, n)] for c, n in zip(y.tolist(), names, strict=False)])
 
 
 def fit_predict(kind: str, x_tr, y_tr, x_te, seed: int) -> np.ndarray:
