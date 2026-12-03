@@ -5,7 +5,7 @@ description = "Real-time, two-way translation between American Sign Language and
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "Shankumar Pitta" }]
-requires-python = ">=3.9,<3.13"
+requires-python = ">=3.10,<3.13"
 keywords = ["sign-language", "asl", "accessibility", "mediapipe", "computer-vision", "machine-learning"]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -42,7 +42,7 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

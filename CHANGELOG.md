@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Body context: MediaPipe Holistic tracks the upper body and both hands. The model now knows where the signing hand is relative to the chest and face, and what the second hand is doing.
-- Continuous integration: lint and tests on Python 3.9 and 3.12 for every push and pull request.
+- Continuous integration: lint and tests on Python 3.10 and 3.12 for every push and pull request.
 - Contributing guide, code of conduct, security policy, citation file, issue and pull request templates.
 - `pyproject.toml` with package metadata and tool configuration.
 

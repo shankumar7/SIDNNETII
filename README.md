@@ -11,7 +11,7 @@
 
   <p>
     <a href="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml/badge.svg"></a>
-    <img alt="Python" src="https://img.shields.io/badge/python-3.9–3.12-4F46E5">
+    <img alt="Python" src="https://img.shields.io/badge/python-3.10–3.12-4F46E5">
     <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-SVM-4F46E5">
     <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Holistic-4F46E5">
     <img alt="License" src="https://img.shields.io/badge/license-MIT-4F46E5">
@@ -102,7 +102,7 @@ The largest remaining confusions are *how* (73 %), which is two-handed but whose
 
 ## Getting started
 
-Requires Python 3.9 to 3.12 (MediaPipe does not support 3.13 yet) and a webcam for live use.
+Requires Python 3.10 to 3.12 (MediaPipe does not support 3.13 yet) and a webcam for live use.
 
 ```bash
 git clone https://github.com/shankumar7/SIDNNETII.git

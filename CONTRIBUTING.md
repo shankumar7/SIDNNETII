@@ -21,7 +21,7 @@ pytest
 ruff check .
 ```
 
-Python 3.9 to 3.12 is supported (MediaPipe does not support 3.13 yet).
+Python 3.10 to 3.12 is supported (MediaPipe does not support 3.13 yet).
 
 ## Adding a sign
 
