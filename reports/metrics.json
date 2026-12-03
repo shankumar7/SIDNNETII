@@ -1,0 +1,33 @@
+{
+  "samples": 395,
+  "distinct_photos": 194,
+  "classes": 18,
+  "cross_validation": {
+    "baseline": {
+      "accuracy_mean": 0.738048128342246,
+      "accuracy_std": 0.0788551406294777,
+      "macro_f1_mean": 0.6703458434314987
+    },
+    "transformer": {
+      "accuracy_mean": 0.7256016042780749,
+      "accuracy_std": 0.04091726002808745,
+      "macro_f1_mean": 0.6617709700511465
+    },
+    "transformer+aug": {
+      "accuracy_mean": 0.7517742551566081,
+      "accuracy_std": 0.08367028816757896,
+      "macro_f1_mean": 0.6973683429219761
+    },
+    "signnet+aug": {
+      "accuracy_mean": 0.7572631779984722,
+      "accuracy_std": 0.09009018414998164,
+      "macro_f1_mean": 0.6694573869161073
+    },
+    "geometric": {
+      "accuracy_mean": 0.8282391138273493,
+      "accuracy_std": 0.08143516239182783,
+      "macro_f1_mean": 0.7566170754842336
+    }
+  },
+  "shipped_model": "geometric"
+}

@@ -1,0 +1,6 @@
+# Runs the app. Python 3.9-3.12 (MediaPipe does not support 3.13 yet).
+mediapipe==0.10.14
+opencv-python>=4.9,<5
+numpy>=1.24,<2
+scikit-learn==1.5.2   # pinned: the shipped model is a pickled scikit-learn pipeline
+pillow>=10.1
