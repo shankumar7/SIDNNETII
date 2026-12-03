@@ -19,7 +19,8 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 import cv2  # noqa: E402
 from PIL import Image, ImageOps, ImageTk  # noqa: E402
 
-from signnet.landmarks import HandTracker, draw_hand  # noqa: E402
+from signnet.body import BodyTracker  # noqa: E402
+from signnet.landmarks import draw_hand  # noqa: E402
 from signnet.translator import SignToText, render_strip, text_to_sign  # noqa: E402
 from signnet.vocabulary import LABELS, ROOT  # noqa: E402
 
@@ -36,7 +37,7 @@ class SignToTextTab(ttk.Frame):
     def __init__(self, parent, translator: SignToText):
         super().__init__(parent, style="Page.TFrame", padding=20)
         self.translator = translator
-        self.tracker: HandTracker | None = None
+        self.tracker: BodyTracker | None = None
         self.capture: cv2.VideoCapture | None = None
         self.is_file = False
         self.started = 0.0
@@ -91,7 +92,7 @@ class SignToTextTab(ttk.Frame):
             messagebox.showerror("SignNet II", "Could not open the camera or video.")
             return
         self.capture, self.is_file = capture, is_file
-        self.tracker = HandTracker(static_images=is_file)
+        self.tracker = BodyTracker(static_images=is_file)
         self.started, self.frame_index, self.frame = time.monotonic(), -1, None
         self._tick()
 
@@ -173,7 +174,8 @@ class TextToSignTab(ttk.Frame):
         self.entry = ttk.Entry(row, font=("Helvetica", 15))
         self.entry.pack(side="left", fill="x", expand=True, ipady=6)
         self.entry.bind("<Return>", lambda _e: self.translate())
-        ttk.Button(row, text="Translate", style="Accent.TButton", command=self.translate).pack(side="left", padx=(10, 0))
+        translate = ttk.Button(row, text="Translate", style="Accent.TButton", command=self.translate)
+        translate.pack(side="left", padx=(10, 0))
         ttk.Button(row, text="Play", command=self.play).pack(side="left", padx=(8, 0))
 
         examples = ttk.Frame(self, style="Page.TFrame")

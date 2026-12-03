@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use SignNet II in your work, please cite it as below."
+title: "SignNet II: real-time two-way American Sign Language and English translation"
+type: software
+authors:
+  - given-names: Shankumar
+    family-names: Pitta
+version: 2.1.0
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/shankumar7/SIDNNETII"
+keywords:
+  - sign language
+  - ASL
+  - accessibility
+  - MediaPipe
+  - gesture recognition

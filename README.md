@@ -6,13 +6,14 @@
 
   <p>
     Real-time, two-way translation between American Sign Language and English,<br>
-    built on hand-landmark tracking, running on an ordinary laptop CPU.
+    built on hand and body tracking, running on an ordinary laptop CPU.
   </p>
 
   <p>
+    <a href="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/shankumar7/SIDNNETII/actions/workflows/tests.yml/badge.svg"></a>
     <img alt="Python" src="https://img.shields.io/badge/python-3.9–3.12-4F46E5">
     <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-SVM-4F46E5">
-    <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Hands-4F46E5">
+    <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Holistic-4F46E5">
     <img alt="License" src="https://img.shields.io/badge/license-MIT-4F46E5">
   </p>
 </div>
@@ -39,8 +40,9 @@ People who sign and people who don't usually need an interpreter to talk. SignNe
 ## Highlights
 
 - **Two-way.** Sign to text from a webcam or video, and text to sign from any sentence.
-- **Real time on a CPU.** A hand becomes 42 numbers per frame, so recognition runs at webcam speed without a GPU, and the app does not need TensorFlow.
-- **Works for any signer.** Keypoints are made independent of hand position, hand size and left or right hand before the model sees them.
+- **Reads the hand in context.** Hand shape alone cannot tell *I* from *love* or *sorry*, which are all made against the chest. SignNet II also tracks the upper body and the second hand, so it knows where the sign is made.
+- **Real time on a CPU.** A frame becomes about 100 numbers, so recognition runs at webcam speed without a GPU, and the app does not need TensorFlow.
+- **Works for any signer.** Features are made independent of where the signer stands, how close they are to the camera, and whether they sign left- or right-handed.
 - **Builds sentences, not just labels.** A sign is written once it is held steadily, so holding a sign does not repeat it every frame.
 - **Measured honestly.** Results come from grouped cross-validation, so augmented copies of the same photo never leak between training and testing.
 
@@ -49,10 +51,11 @@ People who sign and people who don't usually need an interpreter to talk. SignNe
 ```mermaid
 flowchart LR
     subgraph S2T["Sign → Text"]
-        A[Webcam / video frame] --> B[MediaPipe Hands<br/>21 keypoints]
-        B --> C[Normalise<br/>wrist-relative, unit scale,<br/>left hands mirrored]
-        C --> D[Hand-shape features<br/>42 coordinates +<br/>210 joint distances]
-        D --> K[SVM classifier]
+        A[Webcam / video frame] --> B[MediaPipe Holistic<br/>both hands + upper body]
+        B --> C[Hand shape<br/>42 coordinates +<br/>210 joint distances]
+        B --> D[Body context<br/>hand position vs chest and face,<br/>second hand]
+        C --> K[SVM classifier]
+        D --> K
         K --> E[Word + confidence]
         E --> F[Stability filter] --> G[Sentence]
     end
@@ -62,29 +65,40 @@ flowchart LR
     end
 ```
 
-**Sign to text.** Each frame goes through MediaPipe Hands, which returns 21 keypoints for the hand. The keypoints are shifted so the wrist is at the origin, scaled to unit size, and mirrored for left hands, so the same sign gives the same numbers wherever and however big the hand is. The hand is then described by those 42 coordinates plus the distances between every pair of joints (210 values). The distances capture the hand shape directly: how far apart the fingertips are and how curled each finger is. An RBF support vector machine classifies the result into one of 18 words. A stability filter only writes a word once it has been the top prediction in 6 of the last 10 frames, so a held sign is written once.
+**Sign to text.** Each frame goes through MediaPipe Holistic, which tracks both hands (21 keypoints each) and the upper body. The signing hand is the larger one in view. Its keypoints are shifted so the wrist is at the origin, scaled to unit size, and mirrored for left-handed signers, then described by those 42 coordinates plus the distances between every pair of joints (210 values), which capture the hand shape directly: how far apart the fingertips are and how curled each finger is.
+
+Shape is not the whole sign, so the model also gets the body context: where the wrist and the centre of the hand are relative to the chest, where the face is, and, when the second hand is visible, where it is and what shape it makes. Positions are measured from the centre of the shoulders in units of shoulder width, so they do not depend on where the signer stands or how far they are from the camera. An RBF support vector machine classifies the combined features into one of 18 words. A stability filter only writes a word once it has been the top prediction in 6 of the last 10 frames, so a held sign is written once.
 
 **Text to sign.** The sentence is lower-cased and split into words, multi-word phrases such as *thank you* are matched first, and common variants (*thanks*, *yeah*, *wants*) map to the sign they share. Each recognised word is shown as its reference sign; words outside the vocabulary are shown greyed out so the reader knows they were not signed.
 
 ## Results
 
-Evaluated with grouped 5-fold cross-validation on 395 samples (194 distinct photos, 18 signs). The dataset contains up to three augmented copies of each photo, so all copies of a photo are kept in the same fold. A random split would let the model see near-identical copies of its test images and report inflated accuracy.
+Evaluated with grouped 5-fold cross-validation on 476 samples (224 distinct photos, 18 signs). The dataset contains up to three augmented copies of each photo, so all copies of a photo are kept in the same fold. A random split would let the model see near-identical copies of its test images and report inflated accuracy.
 
-| Model | Accuracy | Macro-F1 |
-|:--|--:|--:|
-| Original prototype: 1×1 CNN + attention + LSTM | 73.8 % ± 7.9 | 0.670 |
-| Transformer encoder over the 21 joints | 72.6 % ± 4.1 | 0.662 |
-| Transformer + augmentation (rotation, scale, noise) | 75.2 % ± 8.4 | 0.697 |
-| Transformer + joint-distance branch + augmentation | 75.7 % ± 9.0 | 0.669 |
-| **Joint-distance features + SVM (shipped)** | **82.8 % ± 8.1** | **0.757** |
+| Model | Sees | Accuracy | Macro-F1 |
+|:--|:--|--:|--:|
+| Original prototype: 1×1 CNN + attention + LSTM | hand shape | 72.2 % ± 5.9 | 0.691 |
+| Transformer encoder over the 21 joints | hand shape | 69.4 % ± 10.3 | 0.673 |
+| Transformer + augmentation (rotation, scale, noise) | hand shape | 77.5 % ± 6.6 | 0.756 |
+| Transformer + joint-distance branch + augmentation | hand shape | 79.7 % ± 6.2 | 0.765 |
+| Joint-distance features + SVM | hand shape | 82.1 % ± 6.2 | 0.795 |
+| **Joint-distance features + body context + SVM (shipped)** | **hand shape, position, second hand** | **89.0 % ± 3.2** | **0.880** |
 
-The neural models in [`signnet/model.py`](signnet/model.py) were the starting point, but with fewer than 200 distinct photos they could not beat a well-chosen representation. Adding pairwise joint distances helped every classifier tried, and the SVM on those features generalised best, while also being faster and lighter. The full numbers are in [`reports/metrics.json`](reports/metrics.json).
+The neural models in [`signnet/model.py`](signnet/model.py) were the starting point, but with about 200 distinct photos they could not beat a well-chosen representation. Pairwise joint distances helped every classifier tried, and the SVM on those features generalised best. Adding body context then cut the error rate by more than a third and made results steadier across folds. The full numbers are in [`reports/metrics.json`](reports/metrics.json).
+
+Body context helped most where hand shape is ambiguous:
+
+| Sign | Hand shape only | With body context | Why |
+|:--|--:|--:|:--|
+| *love* | 45 % | **90 %** | Arms crossed on the chest: the second hand and the position give it away |
+| *sorry* | 38 % | **67 %** | A fist circling on the chest, easily confused with other chest signs |
+| *help* | 68 % | **79 %** | Two-handed: one hand rests on the other |
 
 <p align="center">
   <img src="docs/images/confusion_matrix.png" alt="Confusion matrix" width="560">
 </p>
 
-The remaining mistakes are informative. *Help* and *how* are two-handed signs, but only one hand is tracked. *I*, *love* and *sorry* are all made against the chest, and the model sees hand shape but not where the hand is relative to the body. Both point to the next improvements below.
+The largest remaining confusions are *how* (73 %), which is two-handed but whose hands often overlap so much that the tracker loses one, and *sorry*, which still shares its place and a similar hand shape with *I* and *my*. Both point to signs that differ in movement rather than in a single frame, which is the next step below.
 
 ## Getting started
 
@@ -103,16 +117,17 @@ The trained model is included, so the app works straight away. In the app:
 - **Sign to Text** tab: click *Start webcam* and sign one of the 18 words, or *Open video…* and pick `data/sample_video.mp4`.
 - **Text to Sign** tab: type a sentence, press *Translate*, then *Play* to step through the signs one at a time.
 
-<p align="center"><img src="docs/images/app.png" alt="The SignNet II app recognising the sign for sorry" width="760"></p>
+<p align="center"><img src="docs/images/app.png" alt="The SignNet II app recognising the sign for get and building a sentence" width="760"></p>
 
 ### Rebuilding the model
 
 ```bash
 pip install -r requirements-dev.txt   # adds TensorFlow for the comparison models
-python scripts/extract_landmarks.py   # images  -> data/landmarks.npz
+python scripts/extract_landmarks.py   # photos -> hand + body features in data/landmarks.npz
 python scripts/train.py               # compare all models, train the shipped one (≈20 min on CPU)
 python scripts/make_demo.py           # regenerate the images in this README
 pytest                                # unit tests
+ruff check .                          # lint
 ```
 
 ## Vocabulary
@@ -128,9 +143,11 @@ Adding a sign means adding a folder of example photos to `data/dataset/<word>/`,
 ```
 app.py                     Desktop app (Tkinter)
 signnet/
-  landmarks.py             MediaPipe tracking and keypoint normalisation
-  classifier.py            Shipped model: joint-distance features + SVM
-  model.py                 Neural models used for comparison, augmentation
+  body.py                  MediaPipe Holistic tracking and body-context features
+  landmarks.py             Hand keypoint normalisation and drawing
+  classifier.py            Shipped model: hand shape + body context + SVM
+  model.py                 Neural models used for comparison
+  augment.py               Keypoint augmentation for the neural models
   translator.py            Sign-to-text with sentence building, text-to-sign
   vocabulary.py            Signs, phrases and synonyms
 scripts/                   Landmark extraction, training, demo generation
@@ -144,16 +161,23 @@ tests/                     Unit tests
 
 ## Limitations and next steps
 
-- **One hand, no body context.** Tracking both hands and adding MediaPipe Pose would separate *help* from *how*, and *I* from *love* and *sorry*, the main sources of error today.
 - **Static signs only.** Each frame is classified on its own. Signs that depend on movement need a sequence model over several frames; the landmark pipeline already produces the per-frame input for that.
-- **Small vocabulary and dataset.** 18 signs from 194 distinct photos. More signers, lighting and backgrounds would make it more robust, and would give the transformer models in `signnet/model.py` enough data to be worth revisiting.
+- **Small vocabulary and dataset.** 18 signs from 224 distinct photos. More signers, lighting and backgrounds would make it more robust, and would give the transformer models in `signnet/model.py` enough data to be worth revisiting.
 - **Text to sign uses reference images.** A natural next step is an animated avatar driven by keypoints.
 - **Word-for-word output.** ASL grammar differs from English; a gloss-to-English language model would make sentences read naturally.
+
+## Contributing
+
+Bug reports, new signs and more training photos are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and how to add a sign, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues go through [SECURITY.md](SECURITY.md). Changes between versions are listed in the [changelog](CHANGELOG.md).
+
+## Citation
+
+If SignNet II is useful in your work, please cite it using the metadata in [CITATION.cff](CITATION.cff), or the *Cite this repository* button on GitHub.
 
 ## Credits
 
 - Training images: [ASL Dataset](https://universe.roboflow.com/asl-dataset/asl-dataset-p9yw80) on Roboflow Universe.
-- Hand tracking: [MediaPipe Hands](https://developers.google.com/mediapipe/solutions/vision/hand_landmarker).
+- Hand and body tracking: [MediaPipe Holistic](https://ai.google.dev/edge/mediapipe/solutions/vision/holistic_landmarker).
 - The original project abstract and report are in [`docs/`](docs).
 
 ## License

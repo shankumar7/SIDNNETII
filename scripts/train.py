@@ -9,7 +9,11 @@ Models compared:
     transformer      transformer encoder over the 21 joints
     transformer+aug  the same, with rotation/scale/noise augmentation
     signnet+aug      transformer plus a joint-distance branch, augmented
-    geometric        SVM on coordinates + joint distances (shipped in the app)
+    geometric        SVM on coordinates + joint distances, hand shape only
+    body             the same plus body position and second hand (shipped)
+
+The neural models and "geometric" see only the signing hand's 42 coordinates;
+"body" also sees the body-context features from signnet/body.py.
 
 The dataset contains up to three augmented copies of each source photo, so
 cross-validation groups copies of the same photo together: a photo is never in
@@ -39,6 +43,7 @@ from sklearn.preprocessing import StandardScaler  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from signnet.classifier import build_classifier  # noqa: E402
+from signnet.landmarks import FEATURES  # noqa: E402
 from signnet.vocabulary import LABELS, ROOT  # noqa: E402
 
 SEED = 42
@@ -52,10 +57,14 @@ def source_groups(paths: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def fit_predict(kind: str, x_tr, y_tr, x_te, seed: int) -> np.ndarray:
-    if kind == "geometric":
+    if kind in ("geometric", "body"):
+        if kind == "geometric":
+            x_tr, x_te = x_tr[:, :FEATURES], x_te[:, :FEATURES]
         # Same decision rule as the app: the SVM's own prediction, not argmax of probabilities.
         pred = build_classifier(seed).fit(x_tr, y_tr).predict(x_te)
         return np.eye(len(LABELS))[pred]
+
+    x_tr, x_te = x_tr[:, :FEATURES], x_te[:, :FEATURES]
 
     import keras
 
@@ -127,7 +136,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-cv", action="store_true")
     parser.add_argument("--models", nargs="+",
-                        default=["baseline", "transformer", "transformer+aug", "signnet+aug", "geometric"],
+                        default=["baseline", "transformer", "transformer+aug", "signnet+aug", "geometric", "body"],
                         help="configurations to cross-validate")
     args = parser.parse_args()
 
@@ -139,14 +148,15 @@ def main() -> None:
     metrics = {"samples": int(len(y)), "distinct_photos": int(len(set(groups))), "classes": len(LABELS)}
     if not args.skip_cv:
         cv = cross_validate(x, y, groups, args.models)
-        if "geometric" in cv:
-            plot_confusion(y, cv["geometric"]["out_of_fold_predictions"],
+        if "body" in cv:
+            plot_confusion(y, cv["body"]["out_of_fold_predictions"],
                            ROOT / "docs" / "images" / "confusion_matrix.png")
         for v in cv.values():
             v.pop("out_of_fold_predictions")
         report = ROOT / "reports" / "metrics.json"
-        previous = json.loads(report.read_text()).get("cross_validation", {}) if report.exists() else {}
-        metrics["cross_validation"] = previous | cv
+        old = json.loads(report.read_text()) if report.exists() else {}
+        same_data = old.get("samples") == metrics["samples"]
+        metrics["cross_validation"] = (old.get("cross_validation", {}) if same_data else {}) | cv
 
     print("Training the final model on all samples...")
     model = build_classifier(SEED).fit(x, y)
@@ -159,7 +169,7 @@ def main() -> None:
     report.parent.mkdir(exist_ok=True)
     if args.skip_cv and report.exists():
         metrics = json.loads(report.read_text())
-    metrics["shipped_model"] = "geometric"
+    metrics["shipped_model"] = "body"
     metrics.pop("parameters", None)
     report.write_text(json.dumps(metrics, indent=2) + "\n")
 

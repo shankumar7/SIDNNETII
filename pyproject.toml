@@ -1,0 +1,49 @@
+[project]
+name = "signnet"
+version = "2.1.0"
+description = "Real-time, two-way translation between American Sign Language and English on a laptop CPU."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Shankumar Pitta" }]
+requires-python = ">=3.9,<3.13"
+keywords = ["sign-language", "asl", "accessibility", "mediapipe", "computer-vision", "machine-learning"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Intended Audience :: Education",
+]
+dependencies = [
+    "mediapipe==0.10.14",
+    "opencv-python>=4.9,<5",
+    "numpy>=1.24,<2",
+    "scikit-learn==1.5.2",
+    "pillow>=10.1",
+]
+
+[project.optional-dependencies]
+dev = ["tensorflow>=2.16,<2.18", "matplotlib>=3.7", "pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Repository = "https://github.com/shankumar7/SIDNNETII"
+Issues = "https://github.com/shankumar7/SIDNNETII/issues"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["signnet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP007"]  # keep `X | None` annotations readable under `from __future__ import annotations`

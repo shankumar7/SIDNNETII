@@ -1,33 +1,38 @@
 {
-  "samples": 395,
-  "distinct_photos": 194,
+  "samples": 476,
+  "distinct_photos": 224,
   "classes": 18,
   "cross_validation": {
     "baseline": {
-      "accuracy_mean": 0.738048128342246,
-      "accuracy_std": 0.0788551406294777,
-      "macro_f1_mean": 0.6703458434314987
+      "accuracy_mean": 0.7215002506752726,
+      "accuracy_std": 0.059091894977390716,
+      "macro_f1_mean": 0.6907038917909605
     },
     "transformer": {
-      "accuracy_mean": 0.7256016042780749,
-      "accuracy_std": 0.04091726002808745,
-      "macro_f1_mean": 0.6617709700511465
+      "accuracy_mean": 0.6943806077147274,
+      "accuracy_std": 0.10273873542612937,
+      "macro_f1_mean": 0.672928587198453
     },
     "transformer+aug": {
-      "accuracy_mean": 0.7517742551566081,
-      "accuracy_std": 0.08367028816757896,
-      "macro_f1_mean": 0.6973683429219761
+      "accuracy_mean": 0.7754573054396121,
+      "accuracy_std": 0.0657353735647564,
+      "macro_f1_mean": 0.7559399924312206
     },
     "signnet+aug": {
-      "accuracy_mean": 0.7572631779984722,
-      "accuracy_std": 0.09009018414998164,
-      "macro_f1_mean": 0.6694573869161073
+      "accuracy_mean": 0.7969767192867525,
+      "accuracy_std": 0.06199575997796925,
+      "macro_f1_mean": 0.7647873786573477
     },
     "geometric": {
-      "accuracy_mean": 0.8282391138273493,
-      "accuracy_std": 0.08143516239182783,
-      "macro_f1_mean": 0.7566170754842336
+      "accuracy_mean": 0.8205317912171104,
+      "accuracy_std": 0.06226489061393726,
+      "macro_f1_mean": 0.7952460477641077
+    },
+    "body": {
+      "accuracy_mean": 0.8895965604614074,
+      "accuracy_std": 0.03211886133972019,
+      "macro_f1_mean": 0.8798695684558145
     }
   },
-  "shipped_model": "geometric"
+  "shipped_model": "body"
 }

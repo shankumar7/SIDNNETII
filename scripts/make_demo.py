@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from signnet.landmarks import HandTracker, draw_hand  # noqa: E402
+from signnet.body import BodyTracker  # noqa: E402
+from signnet.landmarks import draw_hand  # noqa: E402
 from signnet.translator import SignToText, render_strip, text_to_sign  # noqa: E402
 from signnet.vocabulary import ROOT  # noqa: E402
 
@@ -53,7 +54,7 @@ def sign_to_text_gif() -> None:
     translator = SignToText(window=1, hold=1, min_confidence=0.0)
     capture = cv2.VideoCapture(str(ROOT / "data" / "sample_video.mp4"))
     frames = []
-    with HandTracker(static_images=True, min_confidence=0.3) as tracker:
+    with BodyTracker(static_images=True, min_confidence=0.3) as tracker:
         while True:
             ok, frame = capture.read()
             if not ok:

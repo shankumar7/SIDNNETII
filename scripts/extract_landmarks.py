@@ -1,10 +1,11 @@
-"""Turn the image dataset into hand-landmark features.
+"""Turn the image dataset into features.
 
     python scripts/extract_landmarks.py
 
 Reads data/dataset/<word>/*.jpg and writes data/landmarks.npz with
-X (n, 42) features, y (n,) class indices and the source image paths.
-Images where no hand is found are skipped and counted.
+X (n, 103) features (hand shape + body context, see signnet/body.py),
+y (n,) class indices and the source image paths. Images where no hand is
+found are skipped and counted.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from signnet.landmarks import HandTracker  # noqa: E402
+from signnet.body import BodyTracker  # noqa: E402
 from signnet.vocabulary import LABELS, ROOT  # noqa: E402
 
 DATASET = ROOT / "data" / "dataset"
@@ -26,7 +27,7 @@ OUTPUT = ROOT / "data" / "landmarks.npz"
 
 def main() -> None:
     features, targets, paths = [], [], []
-    with HandTracker(static_images=True, min_confidence=0.3) as tracker:
+    with BodyTracker(static_images=True, min_confidence=0.3) as tracker:
         for index, label in enumerate(LABELS):
             images = sorted((DATASET / label).glob("*.jpg"))
             found = 0

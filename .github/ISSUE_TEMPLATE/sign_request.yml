@@ -1,0 +1,25 @@
+name: Misread or new sign
+description: A sign is recognised wrongly, or you would like a new sign added.
+labels: [recognition]
+body:
+  - type: input
+    id: sign
+    attributes:
+      label: Sign
+      placeholder: "e.g. help, or a new word such as please"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request
+      options:
+        - The sign is misread
+        - Add a new sign
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What it was read as, lighting and camera position. A short clip or photo helps a lot.

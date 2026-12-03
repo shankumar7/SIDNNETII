@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
+from signnet.augment import augment
 from signnet.landmarks import FEATURES, normalize
-from signnet.model import augment
 from signnet.translator import text_to_sign
 from signnet.vocabulary import LABELS, sign_image_path, tokenize
 
@@ -76,3 +76,45 @@ def test_shipped_model_recognises_training_samples():
     translator = SignToText()
     hits = sum(translator.classify(x)[0] == LABELS[y] for x, y in zip(data["X"][::10], data["y"][::10]))
     assert hits / len(data["X"][::10]) > 0.9
+
+
+POSE = RNG.uniform(50, 600, size=(33, 2))
+
+
+def test_body_features_ignore_where_the_signer_stands():
+    from signnet.body import TOTAL, features_from_points
+
+    other = HAND * 0.8 + [40, 30]
+    base, _ = features_from_points(HAND, other, POSE)
+    shift, zoom = np.array([120.0, -45.0]), 1.7
+    moved, _ = features_from_points(HAND * zoom + shift, other * zoom + shift, POSE * zoom + shift)
+    assert base.shape == (TOTAL,)
+    np.testing.assert_allclose(base, moved, atol=1e-4)
+
+
+def test_body_features_mirror_left_handed_signers():
+    from signnet.body import features_from_points
+
+    def flip(p):
+        q = p.copy()
+        q[:, 0] = 1000 - q[:, 0]
+        return q
+
+    pose = POSE.copy()
+    flipped_pose = flip(pose)
+    flipped_pose[[11, 12]] = flipped_pose[[12, 11]]  # left and right shoulders swap in a mirror
+    right, _ = features_from_points(HAND, None, pose)
+    left, _ = features_from_points(None, flip(HAND), flipped_pose)
+    np.testing.assert_allclose(right, left, atol=1e-4)
+
+
+def test_body_features_pick_the_larger_hand_and_mark_the_second():
+    from signnet.body import features_from_points
+    from signnet.landmarks import FEATURES
+
+    small = (HAND - HAND[0]) * 0.3 + HAND[0]
+    features, hand = features_from_points(small, HAND, POSE)
+    np.testing.assert_allclose(hand, HAND)
+    assert features[FEATURES + 8] == 1.0
+    alone, _ = features_from_points(HAND, None, None)
+    assert not alone[FEATURES:].any()
